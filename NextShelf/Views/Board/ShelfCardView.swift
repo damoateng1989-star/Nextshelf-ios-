@@ -28,8 +28,9 @@ struct ShelfCardView: View {
     @State private var optionsUnavailable = false
     @State private var gamma: GammaResponse?
     @State private var earnings: EarningsEntry?
-    @State private var isLoading = true
-    @State private var error: String?
+    @State private var loadingChart = true
+    @State private var refreshInFlight = false
+    @State private var chartError: String?
     @State private var watching: Bool?
     @State private var watchError: String?
 
@@ -41,28 +42,32 @@ struct ShelfCardView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
-                if isLoading && chart == nil {
-                    LoadingView(message: "Loading \(symbol)…")
-                } else if let error, chart == nil {
-                    ErrorStateView(message: error) { Task { await load() } }
-                } else {
-                    header
-                    badges
-                    if let watchError {
-                        Text(watchError)
-                            .font(.subheadline)
-                            .foregroundStyle(NSColor.down)
-                    }
-                    chartSection
-                    tapeSection
-                    hubSection
-                    triggersSection
-                    gammaSection
-                    optionsSection
-                    earningsSection
-                    brokerSection
-                    rulesFooter
+                header
+                badges
+                if let watchError {
+                    Text(watchError)
+                        .font(.subheadline)
+                        .foregroundStyle(NSColor.down)
                 }
+                // Use the status already on the board or watchlist; slower
+                // requests should never keep the plan behind a spinner.
+                if status == nil && loadingChart {
+                    LoadingView(message: "Reading the levels…")
+                }
+                if chart == nil && row != nil {
+                    Text(loadingChart ? "Board levels · checking for updates" : "Board levels · refresh unavailable")
+                        .font(.caption)
+                        .foregroundStyle(NSColor.muted)
+                }
+                triggersSection
+                chartSection
+                tapeSection
+                hubSection
+                gammaSection
+                optionsSection
+                earningsSection
+                brokerSection
+                rulesFooter
             }
             .padding(.horizontal, NSLayout.screenPadding)
             .padding(.bottom, 28)
@@ -81,31 +86,59 @@ struct ShelfCardView: View {
 
     // MARK: - Load
 
+    @MainActor
     private func load() async {
-        if chart == nil { isLoading = true }
-        error = nil
-        optionsUnavailable = false
+        guard !refreshInFlight else { return }
+        refreshInFlight = true
+        defer { refreshInFlight = false }
+        if watching == nil { watching = row?.watching }
+        async let gammaRead: Void = loadGamma()
+        async let earningsRead: Void = loadEarnings()
+        await loadChart()
+        if !Task.isCancelled { await loadOptions() }
+        _ = await (gammaRead, earningsRead)
+    }
+
+    @MainActor
+    private func loadChart() async {
+        loadingChart = true
+        chartError = nil
+        defer { loadingChart = false }
         do {
-            async let chartTask = api.chart(symbol: symbol)
-            async let gammaTask = api.gamma(symbol: symbol)
-            async let earningsTask = api.earnings(symbols: [symbol])
-            let (c, g, e) = try await (chartTask, gammaTask, earningsTask)
-            chart = c
-            gamma = g
-            earnings = e[symbol]
-            watching = c.watching ?? row?.watching
-            // Options plan: 403 when the server gate is off for this
-            // member (OPTIONS_FOR_ALL defaults on — most members get it).
-            do {
-                options = try await api.options(symbol: symbol)
-            } catch let e as APIError where e.status == 403 {
-                optionsUnavailable = true
-                options = nil
-            }
+            let result = try await api.chart(symbol: symbol)
+            guard !Task.isCancelled else { return }
+            chart = result
+            if watching == nil { watching = result.watching ?? row?.watching }
         } catch {
-            self.error = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
+            guard !Task.isCancelled else { return }
+            chartError = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
         }
-        isLoading = false
+    }
+
+    @MainActor
+    private func loadGamma() async {
+        if let result = try? await api.gamma(symbol: symbol), !Task.isCancelled { gamma = result }
+    }
+
+    @MainActor
+    private func loadEarnings() async {
+        if let result = try? await api.earnings(symbols: [symbol]), !Task.isCancelled { earnings = result[symbol] }
+    }
+
+    @MainActor
+    private func loadOptions() async {
+        do {
+            let result = try await api.options(symbol: symbol)
+            guard !Task.isCancelled else { return }
+            options = result
+            optionsUnavailable = false
+        } catch let error as APIError where error.status == 403 {
+            guard !Task.isCancelled else { return }
+            options = nil
+            optionsUnavailable = true
+        } catch {
+            // Options are supplementary. Keep the rest of the card visible.
+        }
     }
 
     // MARK: - Header
@@ -178,10 +211,16 @@ struct ShelfCardView: View {
                     .font(.system(size: 11, weight: .600))
                     .foregroundStyle(NSColor.muted)
             }
-            TickerWebView(symbol: symbol)
-                .frame(height: 300)
-                .clipShape(RoundedRectangle(cornerRadius: NSLayout.cornerRadius))
-                .overlay(RoundedRectangle(cornerRadius: NSLayout.cornerRadius).stroke(NSColor.line))
+            if chart != nil {
+                TickerWebView(symbol: symbol)
+                    .frame(height: 300)
+                    .clipShape(RoundedRectangle(cornerRadius: NSLayout.cornerRadius))
+                    .overlay(RoundedRectangle(cornerRadius: NSLayout.cornerRadius).stroke(NSColor.line))
+            } else if let chartError {
+                ErrorStateView(message: chartError) { Task { await loadChart() } }
+            } else if status != nil {
+                LoadingView(message: "Loading the 4H chart…")
+            }
         }
     }
 
