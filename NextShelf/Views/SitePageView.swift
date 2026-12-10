@@ -54,11 +54,18 @@ struct SiteWebView: UIViewRepresentable {
     @Binding var isLoading: Bool
 
     /// "/app#today" → https://nextshelfapp.com/app?embed=ios#today
+    /// "/app?shelf=NVDA#today" → https://nextshelfapp.com/app?shelf=NVDA&embed=ios#today
     static func url(for path: String) -> URL {
         let parts = path.split(separator: "#", maxSplits: 1).map(String.init)
+        let pathAndQuery = (parts.first ?? "/").split(separator: "?", maxSplits: 1).map(String.init)
         var components = URLComponents(url: APIClient.baseURL, resolvingAgainstBaseURL: false)!
-        components.path = parts.first ?? "/"
-        components.queryItems = [URLQueryItem(name: "embed", value: "ios")]
+        components.path = pathAndQuery.first ?? "/"
+        var items: [URLQueryItem] = []
+        if pathAndQuery.count > 1 {
+            items = URLComponents(string: "?" + pathAndQuery[1])?.queryItems ?? []
+        }
+        items.append(URLQueryItem(name: "embed", value: "ios"))
+        components.queryItems = items
         if parts.count > 1 { components.fragment = parts[1] }
         return components.url ?? APIClient.baseURL
     }

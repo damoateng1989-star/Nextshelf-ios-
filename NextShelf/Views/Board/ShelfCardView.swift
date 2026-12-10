@@ -182,6 +182,26 @@ struct ShelfCardView: View {
                 .frame(height: 300)
                 .clipShape(RoundedRectangle(cornerRadius: NSLayout.cornerRadius))
                 .overlay(RoundedRectangle(cornerRadius: NSLayout.cornerRadius).stroke(NSColor.line))
+            // Dec 10 2026: the site's full Shelf card (chart-first layout, dark pool beam,
+            // layers, options and trade tickets) straight from the live site.
+            NavigationLink {
+                SitePageView(title: symbol.uppercased(), path: "/app?shelf=\(symbol.uppercased())#today")
+            } label: {
+                HStack {
+                    Image(systemName: "chart.xyaxis.line")
+                    Text("Open the full chart")
+                        .font(.system(size: 15, weight: .semibold))
+                    Spacer()
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundStyle(NSColor.muted)
+                }
+                .padding(.vertical, 12)
+                .padding(.horizontal, 14)
+                .frame(maxWidth: .infinity)
+                .background(RoundedRectangle(cornerRadius: NSLayout.cornerRadius).stroke(NSColor.line))
+            }
+            .buttonStyle(.plain)
         }
     }
 

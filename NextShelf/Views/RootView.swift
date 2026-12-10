@@ -75,6 +75,13 @@ struct MoreView: View {
                 Label("Glossary", systemImage: "character.book.closed")
             }
             NavigationLink {
+                // Dec 10 2026: the site's Account page — plan, broker, trade-ticket
+                // rules and the Claude connection card — from the live site.
+                SitePageView(title: "Account", path: "/app#account")
+            } label: {
+                Label("Account, broker & Claude", systemImage: "person.crop.circle")
+            }
+            NavigationLink {
                 RecordView()
             } label: {
                 Label("Record", systemImage: "chart.bar")
