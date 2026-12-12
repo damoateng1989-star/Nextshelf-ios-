@@ -66,7 +66,7 @@ struct BoardView: View {
             ToolbarItem(placement: .topBarTrailing) {
                 if session.isSignedIn {
                     Text(session.me?.firstName ?? "")
-                        .font(.system(size: 13, weight: .700))
+                        .font(.system(size: 13, weight: .bold))
                         .frame(width: 36, height: 36)
                         .background(NSColor.ink)
                         .foregroundStyle(NSColor.paper)
@@ -103,7 +103,7 @@ struct BoardView: View {
                 .foregroundStyle(regime.isDown ? NSColor.down : NSColor.up)
             VStack(alignment: .leading, spacing: 2) {
                 Text(regime.isDown ? "Market: Downtrend" : "Market: Uptrend")
-                    .font(.system(size: 13, weight: .700))
+                    .font(.system(size: 13, weight: .bold))
                 Text(regimeLine(regime))
                     .font(.system(size: 12))
                     .foregroundStyle(Color.white.opacity(0.75))
@@ -130,7 +130,7 @@ struct BoardView: View {
         NSCard {
             VStack(alignment: .leading, spacing: 6) {
                 Text("You're browsing as a guest")
-                    .font(.system(size: 14, weight: .700))
+                    .font(.system(size: 14, weight: .bold))
                 Text("Counts only — sign in to see your board, your watchlist and your alerts.")
                     .font(.system(size: 13))
                     .foregroundStyle(NSColor.muted)
@@ -245,7 +245,7 @@ struct BoardView: View {
                 VStack(alignment: .leading, spacing: 4) {
                     if let count {
                         Text("\(count) \(what)")
-                            .font(.system(size: 14, weight: .700))
+                            .font(.system(size: 14, weight: .bold))
                     }
                     Text("Members see every row. Pro sees them live.")
                         .font(.system(size: 13))
@@ -257,7 +257,7 @@ struct BoardView: View {
                         UIApplication.shared.open(url)
                     }
                 }
-                .font(.system(size: 13, weight: .700))
+                .font(.system(size: 13, weight: .bold))
                 .foregroundStyle(NSColor.blue)
             }
         }
@@ -275,7 +275,7 @@ struct BoardRowView: View {
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 6) {
                     Text(row.symbol ?? "—")
-                        .font(.system(size: 15, weight: .800))
+                        .font(.system(size: 15, weight: .heavy))
                     stateBadge
                 }
                 Text(subtitle)
@@ -296,10 +296,10 @@ struct BoardRowView: View {
             Spacer()
             VStack(alignment: .trailing, spacing: 3) {
                 Text(row.lastClose?.price ?? "—")
-                    .font(.system(size: 14, weight: .700))
+                    .font(.system(size: 14, weight: .bold))
                 if let target = row.target {
                     Text("Target \(target.price)")
-                        .font(.system(size: 11, weight: .700))
+                        .font(.system(size: 11, weight: .bold))
                         .foregroundStyle(NSColor.muted)
                 } else if let pct = row.toTargetPct {
                     DirectionPercent(pct)
@@ -359,7 +359,7 @@ struct SetupRowView: View {
                 VStack(alignment: .leading, spacing: 3) {
                     HStack(spacing: 6) {
                         Text(setup.name ?? setup.kind ?? "Setup")
-                            .font(.system(size: 15, weight: .700))
+                            .font(.system(size: 15, weight: .bold))
                         setupBadge
                     }
                     Text(setupSubtitle)
@@ -370,7 +370,7 @@ struct SetupRowView: View {
                 if let target = setup.target {
                     VStack(alignment: .trailing, spacing: 3) {
                         Text("Target \(target.price)")
-                            .font(.system(size: 12, weight: .700))
+                            .font(.system(size: 12, weight: .bold))
                         if let pct = setup.toTargetPct { DirectionPercent(pct) }
                     }
                 }
@@ -417,7 +417,7 @@ struct FlowChips: View {
                 NavigationLink { ShelfCardView(symbol: row.symbol ?? "", row: row) } label: {
                     HStack(spacing: 4) {
                         TickerLogo(symbol: row.symbol ?? "", size: 16)
-                        Text(row.symbol ?? "—").font(.system(size: 12, weight: .700))
+                        Text(row.symbol ?? "—").font(.system(size: 12, weight: .bold))
                         Text("· \(row.hub?.sessions ?? 0) sess")
                             .font(.system(size: 12))
                             .foregroundStyle(NSColor.muted)

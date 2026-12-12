@@ -81,7 +81,7 @@ struct AlertsSettingsView: View {
                     Text("✈️").font(.system(size: 20))
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Telegram — Connected ✓")
-                            .font(.system(size: 14, weight: .700))
+                            .font(.system(size: 14, weight: .bold))
                         Text("Breakouts, pre-close warnings and paper entries land here today. Push joins it in M5 — no duplicates.")
                             .font(.system(size: 12))
                             .foregroundStyle(NSColor.muted)
@@ -101,12 +101,12 @@ struct AlertsSettingsView: View {
             } else if let link = me?.telegram?.link, let url = URL(string: link) {
                 VStack(alignment: .leading, spacing: 8) {
                     Text("Telegram — Not connected")
-                        .font(.system(size: 14, weight: .700))
+                        .font(.system(size: 14, weight: .bold))
                     Text("Breakout alerts, pre-close warnings and the morning brief go to Telegram. Tap to link — it takes one message.")
                         .font(.system(size: 12))
                         .foregroundStyle(NSColor.muted)
                     Link("Connect Telegram →", destination: url)
-                        .font(.system(size: 14, weight: .700))
+                        .font(.system(size: 14, weight: .bold))
                         .foregroundStyle(NSColor.blue)
                 }
             } else {
@@ -178,7 +178,7 @@ struct AlertsSettingsView: View {
                 Button("Save quiet hours") {
                     Task { await saveQuiet(on: true) }
                 }
-                .font(.system(size: 14, weight: .600))
+                .font(.system(size: 14, weight: .semibold))
             }
             Text("No alerts inside quiet hours. Pre-close warnings still fire — they are time-critical.")
                 .font(.system(size: 12))
@@ -202,7 +202,7 @@ struct AlertsSettingsView: View {
                     } label: {
                         HStack {
                             VStack(alignment: .leading, spacing: 2) {
-                                Text(option.name).font(.system(size: 14, weight: .600))
+                                Text(option.name).font(.system(size: 14, weight: .semibold))
                                 Text(option.about).font(.system(size: 12)).foregroundStyle(NSColor.muted)
                             }
                             Spacer()
@@ -241,7 +241,7 @@ struct AlertsSettingsView: View {
                         }
                     }
                 }
-                .font(.system(size: 14, weight: .600))
+                .font(.system(size: 14, weight: .semibold))
                 Button("Test call") {
                     Task {
                         do {
@@ -252,7 +252,7 @@ struct AlertsSettingsView: View {
                         }
                     }
                 }
-                .font(.system(size: 14, weight: .600))
+                .font(.system(size: 14, weight: .semibold))
                 Text("For live breakouts only. Calls are placed by the server — the app never dials.")
                     .font(.system(size: 12))
                     .foregroundStyle(NSColor.muted)
@@ -261,7 +261,7 @@ struct AlertsSettingsView: View {
                     .font(.subheadline)
                     .foregroundStyle(NSColor.muted)
                 Link("See Pro on the web →", destination: URL(string: "https://nextshelfapp.com/pricing")!)
-                    .font(.system(size: 14, weight: .700))
+                    .font(.system(size: 14, weight: .bold))
                     .foregroundStyle(NSColor.blue)
             }
         }
@@ -273,7 +273,7 @@ struct AlertsSettingsView: View {
         Section("Plan") {
             if let me {
                 HStack {
-                    Text("Plan").font(.system(size: 14, weight: .600))
+                    Text("Plan").font(.system(size: 14, weight: .semibold))
                     Spacer()
                     StateBadge(text: (me.plan ?? "free").uppercased(), tone: me.isPro ? .up : .neutral)
                 }
@@ -283,7 +283,7 @@ struct AlertsSettingsView: View {
                         .foregroundStyle(NSColor.muted)
                 } else {
                     Link("Upgrade to Pro on the web →", destination: URL(string: "https://nextshelfapp.com/pricing")!)
-                        .font(.system(size: 14, weight: .700))
+                        .font(.system(size: 14, weight: .bold))
                         .foregroundStyle(NSColor.blue)
                 }
                 if let email = me.email {

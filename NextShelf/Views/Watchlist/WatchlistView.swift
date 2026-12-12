@@ -151,7 +151,7 @@ struct WatchlistRow: View {
             TickerLogo(symbol: item.symbol)
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 6) {
-                    Text(item.symbol).font(.system(size: 15, weight: .800))
+                    Text(item.symbol).font(.system(size: 15, weight: .heavy))
                     if let earnings, let days = earnings.days, days <= 7 {
                         StateBadge(text: "EARNINGS", tone: .amber)
                     } else if let state = item.status?.state {
@@ -170,10 +170,10 @@ struct WatchlistRow: View {
             Spacer()
             VStack(alignment: .trailing, spacing: 3) {
                 Text(item.status?.lastClose?.price ?? "—")
-                    .font(.system(size: 14, weight: .700))
+                    .font(.system(size: 14, weight: .bold))
                 if let earnings, let days = earnings.days, days <= 7 {
                     Text("Blackout ≤7d")
-                        .font(.system(size: 11, weight: .700))
+                        .font(.system(size: 11, weight: .bold))
                         .foregroundStyle(NSColor.amber)
                 } else if let sessions = item.status?.hub?.sessions {
                     Text("\(sessions) sessions")

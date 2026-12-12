@@ -46,7 +46,7 @@ struct WelcomeView: View {
                         } label: {
                             HStack(spacing: 8) {
                                 Text("G")
-                                    .font(.system(size: 17, weight: .800))
+                                    .font(.system(size: 17, weight: .heavy))
                                     .foregroundStyle(NSColor.blue)
                                 Text("Continue with Google")
                                     .font(.system(size: 15, weight: .semibold))
@@ -63,7 +63,7 @@ struct WelcomeView: View {
                         HStack {
                             Rectangle().fill(NSColor.line).frame(height: 1)
                             Text("OR WITH EMAIL")
-                                .font(.system(size: 11, weight: .700))
+                                .font(.system(size: 11, weight: .bold))
                                 .foregroundStyle(NSColor.muted)
                             Rectangle().fill(NSColor.line).frame(height: 1)
                         }
@@ -105,19 +105,19 @@ struct WelcomeView: View {
                         Button("Create account →") { showSignUp = true }
                             .foregroundStyle(NSColor.ink)
                     }
-                    .font(.system(size: 13, weight: .600))
+                    .font(.system(size: 13, weight: .semibold))
                 }
                 .apiErrorBanner(session.errorMessage)
 
                 Button("Browse as a guest") {
                     session.enterAsGuest()
                 }
-                .font(.system(size: 13, weight: .600))
+                .font(.system(size: 13, weight: .semibold))
                 .foregroundStyle(NSColor.muted)
 
                 NSCard {
                     Text("Free to look around. ")
-                        .font(.system(size: 13, weight: .700)) +
+                        .font(.system(size: 13, weight: .bold)) +
                     Text("Guests see counts. Free sees the board shape. Pro sees every live setup.")
                         .font(.system(size: 13))
                 }

@@ -110,7 +110,7 @@ struct RecordView: View {
             NSCard {
                 VStack(alignment: .leading, spacing: 6) {
                     Text("Sign in for the full record")
-                        .font(.system(size: 14, weight: .700))
+                        .font(.system(size: 14, weight: .bold))
                     Text("By-volume and by-grade splits, per-pattern and per-symbol tables.")
                         .font(.system(size: 13))
                         .foregroundStyle(NSColor.muted)
@@ -189,14 +189,14 @@ struct RecordView: View {
                             let (key, summary) = pair
                             HStack {
                                 VStack(alignment: .leading, spacing: 2) {
-                                    Text(summary.name ?? key).font(.system(size: 14, weight: .600))
+                                    Text(summary.name ?? key).font(.system(size: 14, weight: .semibold))
                                     Text("\(summary.closed ?? 0) completed")
                                         .font(.system(size: 12)).foregroundStyle(NSColor.muted)
                                 }
                                 Spacer()
                                 VStack(alignment: .trailing, spacing: 2) {
                                     Text(summary.avgRet.map { $0.signedPercent } ?? "—")
-                                        .font(.system(size: 14, weight: .700))
+                                        .font(.system(size: 14, weight: .bold))
                                         .foregroundStyle((summary.avgRet ?? 0) >= 0 ? NSColor.up : NSColor.down)
                                     Text(summary.winRate.map { String(format: "%.0f%% win", $0) } ?? "")
                                         .font(.system(size: 12)).foregroundStyle(NSColor.muted)
@@ -243,14 +243,14 @@ struct RecordView: View {
                         Divider()
                         ForEach(open) { trade in
                             HStack {
-                                Text(trade.symbol ?? "—").font(.system(size: 14, weight: .700))
+                                Text(trade.symbol ?? "—").font(.system(size: 14, weight: .bold))
                                 Text(trade.direction == 1 ? "LONG" : "SHORT")
-                                    .font(.system(size: 11, weight: .700))
+                                    .font(.system(size: 11, weight: .bold))
                                     .foregroundStyle(trade.direction == 1 ? NSColor.up : NSColor.down)
                                 Spacer()
                                 if let pct = trade.unrealPct {
                                     Text(pct.signedPercent)
-                                        .font(.system(size: 13, weight: .700))
+                                        .font(.system(size: 13, weight: .bold))
                                         .foregroundStyle(pct >= 0 ? NSColor.up : NSColor.down)
                                 }
                             }
@@ -266,11 +266,11 @@ struct RecordView: View {
     private func statTile(label: String, value: String, sub: String) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(label)
-                .font(.system(size: 10, weight: .800))
+                .font(.system(size: 10, weight: .heavy))
                 .tracking(0.07)
                 .foregroundStyle(NSColor.muted)
             Text(value)
-                .font(.system(size: 28, weight: .800))
+                .font(.system(size: 28, weight: .heavy))
             Text(sub)
                 .font(.system(size: 11))
                 .foregroundStyle(NSColor.muted)
@@ -286,14 +286,14 @@ struct RecordView: View {
         HStack {
             Text(label).font(.system(size: 14))
             Spacer()
-            Text(value).font(.system(size: 14, weight: .700))
+            Text(value).font(.system(size: 14, weight: .bold))
         }
     }
 
     private func splitRow(name: String, split: SplitStats) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             HStack {
-                Text(name).font(.system(size: 14, weight: .600))
+                Text(name).font(.system(size: 14, weight: .semibold))
                 Spacer()
                 Text("\(split.n ?? 0) closed").font(.system(size: 12)).foregroundStyle(NSColor.muted)
             }

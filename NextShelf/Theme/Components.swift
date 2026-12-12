@@ -22,8 +22,8 @@ struct PillSegmentedControl<Selection: Hashable>: View {
                             .font(.system(size: 13, weight: .semibold))
                             .padding(.horizontal, 14)
                             .padding(.vertical, 8)
-                            .background(selection == value ? Color.white : Color.clear)
-                            .foregroundStyle(selection == value ? Color.black : NSColor.muted)
+                            .background(selection == value ? NSColor.ink : Color.clear)
+                            .foregroundStyle(selection == value ? NSColor.paper : NSColor.muted)
                             .clipShape(Capsule())
                             .shadow(color: selection == value ? Color.black.opacity(0.12) : .clear,
                                     radius: 4, x: 0, y: 1)
@@ -33,7 +33,8 @@ struct PillSegmentedControl<Selection: Hashable>: View {
             }
             .padding(4)
         }
-        .background(Color.primary.opacity(0.06))
+        .background(NSColor.card)
+        .overlay(Capsule().stroke(NSColor.line, lineWidth: 1))
         .clipShape(Capsule())
     }
 }
@@ -51,12 +52,14 @@ struct StateBadge: View {
 
     var body: some View {
         Text(text)
-            .font(.system(size: 10, weight: .800))
-            .padding(.horizontal, 7)
+            .font(.system(size: 10, weight: .bold))
+            .tracking(0.4)
+            .padding(.horizontal, 8)
             .padding(.vertical, 4)
             .background(background)
             .foregroundStyle(foreground)
             .clipShape(Capsule())
+            .overlay(Capsule().stroke(foreground.opacity(0.35), lineWidth: 1))
     }
 
     private var background: Color {
@@ -110,8 +113,8 @@ struct DirectionPercent: View {
 
     var body: some View {
         if let value {
-            Text(String(format: "%+.1f%@", value, suffix))
-                .font(.system(size: 12, weight: .700))
+            Text(String(format: "%+.2f%@", value, suffix))
+                .font(NSFont.number(size: 12, weight: .bold))
                 .foregroundStyle(value >= 0 ? NSColor.up : NSColor.down)
         }
     }
@@ -125,7 +128,7 @@ struct NSCard<Content: View>: View {
 
     var body: some View {
         content
-            .padding(13)
+            .padding(16)
             .background(NSColor.card)
             .clipShape(RoundedRectangle(cornerRadius: NSLayout.cornerRadius))
             .overlay(
@@ -142,13 +145,13 @@ struct SectionLabel: View {
     var body: some View {
         HStack {
             Text(title.uppercased())
-                .font(.system(size: 11, weight: .800))
+                .font(.system(size: 11, weight: .heavy))
                 .tracking(0.07)
                 .foregroundStyle(NSColor.muted)
             Spacer()
             if let trailing {
                 Text(trailing)
-                    .font(.system(size: 12, weight: .600))
+                    .font(.system(size: 12, weight: .semibold))
                     .foregroundStyle(NSColor.muted)
             }
         }
@@ -213,12 +216,12 @@ struct EmptyStateView: View {
 struct NSPrimaryButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.system(size: 15, weight: .700))
+            .font(.system(size: 15, weight: .bold))
             .frame(maxWidth: .infinity)
             .padding(.vertical, 13)
             .background(NSColor.ink)
             .foregroundStyle(NSColor.paper)
-            .clipShape(RoundedRectangle(cornerRadius: 14))
+            .clipShape(Capsule())
             .opacity(configuration.isPressed ? 0.85 : 1)
     }
 }
@@ -226,12 +229,12 @@ struct NSPrimaryButtonStyle: ButtonStyle {
 struct NSBlueButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.system(size: 15, weight: .700))
+            .font(.system(size: 15, weight: .bold))
             .frame(maxWidth: .infinity)
             .padding(.vertical, 13)
             .background(NSColor.blue)
             .foregroundStyle(.white)
-            .clipShape(RoundedRectangle(cornerRadius: 14))
+            .clipShape(Capsule())
             .opacity(configuration.isPressed ? 0.85 : 1)
     }
 }

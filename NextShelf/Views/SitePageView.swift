@@ -73,15 +73,13 @@ struct SiteWebView: UIViewRepresentable {
     func makeCoordinator() -> Coordinator { Coordinator(isLoading: $isLoading) }
 
     func makeUIView(context: Context) -> WKWebView {
-        let config = WKWebViewConfiguration()
-        config.websiteDataStore = .default()
-        // Cinema: films play inside the page, and start when the member taps play.
-        config.allowsInlineMediaPlayback = true
-        config.mediaTypesRequiringUserActionForPlayback = []
-
-        let webView = WKWebView(frame: .zero, configuration: config)
+        // Dec 12 (owner: "faster chart opening"): a page started in advance (SitePreloader) is
+        // shown as-is instead of loading the whole app again from the start.
+        let preloaded = SitePreloader.shared.take(path: path)
+        let webView = preloaded ?? WebShared.makeWebView()
         webView.navigationDelegate = context.coordinator
         webView.uiDelegate = context.coordinator
+        webView.bridge.handler = context.coordinator
         webView.allowsBackForwardNavigationGestures = true
         webView.isOpaque = false
         webView.backgroundColor = .clear
@@ -93,18 +91,24 @@ struct SiteWebView: UIViewRepresentable {
 
         context.coordinator.webView = webView
         context.coordinator.lastReloadToken = reloadToken
-        load(into: webView)
+        if let preloaded {
+            let busy = preloaded.isLoading
+            DispatchQueue.main.async { self.isLoading = busy }
+        } else {
+            Self.load(path: path, into: webView)
+        }
         return webView
     }
 
     func updateUIView(_ webView: WKWebView, context: Context) {
         if context.coordinator.lastReloadToken != reloadToken {
             context.coordinator.lastReloadToken = reloadToken
-            load(into: webView)
+            Self.load(path: path, into: webView)
         }
     }
 
-    private func load(into webView: WKWebView) {
+    /// Copies the app's session cookie into the web view's store, then loads the page.
+    static func load(path: String, into webView: WKWebView) {
         let target = Self.url(for: path)
         let store = webView.configuration.websiteDataStore.httpCookieStore
         let shared = HTTPCookieStorage.shared.cookies ?? []
@@ -118,7 +122,7 @@ struct SiteWebView: UIViewRepresentable {
         }
     }
 
-    final class Coordinator: NSObject, WKNavigationDelegate, WKUIDelegate {
+    final class Coordinator: NSObject, WKNavigationDelegate, WKUIDelegate, NativeBridgeHandler {
         @Binding var isLoading: Bool
         weak var webView: WKWebView?
         var lastReloadToken = 0
@@ -186,9 +190,114 @@ struct SiteWebView: UIViewRepresentable {
             return nil
         }
 
+        /// Dec 12 (owner: "Share chart works natively"): the page's Share chart, Download and
+        /// Copy buttons call into the app, which answers with the iPhone share sheet and clipboard.
+        func bridge(_ body: [String: Any]) {
+            let type = body["type"] as? String ?? ""
+            switch type {
+            case "copy":
+                if let text = body["text"] as? String, !text.isEmpty {
+                    UIPasteboard.general.string = text
+                    UINotificationFeedbackGenerator().notificationOccurred(.success)
+                }
+            case "share":
+                var items: [Any] = []
+                if let b64 = body["image"] as? String,
+                   let comma = b64.firstIndex(of: ","),
+                   let data = Data(base64Encoded: String(b64[b64.index(after: comma)...])),
+                   let image = UIImage(data: data) {
+                    items.append(image)
+                }
+                if let text = body["text"] as? String, !text.isEmpty { items.append(text) }
+                if let link = body["url"] as? String, let url = URL(string: link) { items.append(url) }
+                guard !items.isEmpty, let host = webView else { return }
+                let sheet = UIActivityViewController(activityItems: items, applicationActivities: nil)
+                sheet.popoverPresentationController?.sourceView = host
+                sheet.popoverPresentationController?.sourceRect = CGRect(x: host.bounds.midX, y: host.bounds.maxY - 80, width: 1, height: 1)
+                Self.topController(from: host)?.present(sheet, animated: true)
+            default:
+                break
+            }
+        }
+
+        static func topController(from view: UIView) -> UIViewController? {
+            var top = view.window?.rootViewController
+            while let next = top?.presentedViewController { top = next }
+            return top
+        }
+
         static func isOwnSite(_ url: URL) -> Bool {
             guard let host = url.host?.lowercased(), let own = APIClient.baseURL.host?.lowercased() else { return false }
             return host == own || host == "www." + own
         }
+    }
+}
+
+
+// MARK: - Shared web plumbing (Dec 12)
+
+/// Receives messages the page posts with `window.webkit.messageHandlers.nsNative.postMessage({...})`.
+protocol NativeBridgeHandler: AnyObject {
+    func bridge(_ body: [String: Any])
+}
+
+/// The message handler the page talks to. The web view's content controller keeps it alive;
+/// it only points weakly at whoever is showing the page, so nothing is retained in a loop.
+final class NativeBridge: NSObject, WKScriptMessageHandler {
+    weak var handler: NativeBridgeHandler?
+
+    func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
+        guard let body = message.body as? [String: Any] else { return }
+        DispatchQueue.main.async { self.handler?.bridge(body) }
+    }
+}
+
+/// A web view that carries its bridge, so a preloaded page can be handed to a new screen.
+final class NSWebView: WKWebView {
+    let bridge = NativeBridge()
+}
+
+enum WebShared {
+    /// One web content process for every NextShelf page, so the app's code and styles stay warm between screens.
+    static let processPool = WKProcessPool()
+
+    static func makeWebView() -> NSWebView {
+        let config = WKWebViewConfiguration()
+        config.processPool = processPool
+        config.websiteDataStore = .default()
+        // Cinema: films play inside the page, and start when the member taps play.
+        config.allowsInlineMediaPlayback = true
+        config.mediaTypesRequiringUserActionForPlayback = []
+        let controller = WKUserContentController()
+        config.userContentController = controller
+        let webView = NSWebView(frame: .zero, configuration: config)
+        controller.add(webView.bridge, name: "nsNative")
+        return webView
+    }
+}
+
+/// Starts a page before the member taps through to it (the full Shelf Card from the native card),
+/// so the chart is already loading — often already drawn — when the screen opens.
+final class SitePreloader {
+    static let shared = SitePreloader()
+    private var pages: [(path: String, view: NSWebView, at: Date)] = []
+
+    func preload(path: String) {
+        DispatchQueue.main.async {
+            self.pages.removeAll { Date().timeIntervalSince($0.at) > 120 }
+            guard !self.pages.contains(where: { $0.path == path }) else { return }
+            let view = WebShared.makeWebView()
+            view.frame = CGRect(x: 0, y: 0, width: 390, height: 844)
+            SiteWebView.load(path: path, into: view)
+            self.pages.append((path: path, view: view, at: Date()))
+            if self.pages.count > 2 { self.pages.removeFirst() }
+        }
+    }
+
+    /// Hands over a page started in the last two minutes, or nil.
+    func take(path: String) -> NSWebView? {
+        guard let i = pages.firstIndex(where: { $0.path == path }) else { return nil }
+        let page = pages.remove(at: i)
+        return Date().timeIntervalSince(page.at) <= 120 ? page.view : nil
     }
 }

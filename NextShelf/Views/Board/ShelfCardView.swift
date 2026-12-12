@@ -76,6 +76,8 @@ struct ShelfCardView: View {
             }
         }
         .task { await load() }
+        // Dec 12: start the full chart page now, so "Open the full chart" opens onto a page that is already loading
+        .onAppear { SitePreloader.shared.preload(path: "/app?shelf=\(symbol.uppercased())#today") }
         .refreshable { await load() }
     }
 
@@ -115,7 +117,7 @@ struct ShelfCardView: View {
             TickerLogo(symbol: symbol, size: 40)
             VStack(alignment: .leading, spacing: 2) {
                 Text(symbol)
-                    .font(.system(size: 26, weight: .800))
+                    .font(.system(size: 26, weight: .heavy))
                 HStack(spacing: 6) {
                     Text(exchangeLine)
                         .font(.system(size: 12))
@@ -128,9 +130,9 @@ struct ShelfCardView: View {
             Spacer()
             VStack(alignment: .trailing, spacing: 2) {
                 Text(status?.lastClose?.price ?? "—")
-                    .font(.system(size: 20, weight: .700))
+                    .font(.system(size: 20, weight: .bold))
                 Text(status?.label ?? "")
-                    .font(.system(size: 12, weight: .600))
+                    .font(.system(size: 12, weight: .semibold))
                     .foregroundStyle(NSColor.muted)
             }
         }
@@ -171,11 +173,11 @@ struct ShelfCardView: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
                 Text("4H CANDLES · NY TIME")
-                    .font(.system(size: 11, weight: .800))
+                    .font(.system(size: 11, weight: .heavy))
                     .foregroundStyle(NSColor.muted)
                 Spacer()
                 Text("Live ticker page")
-                    .font(.system(size: 11, weight: .600))
+                    .font(.system(size: 11, weight: .semibold))
                     .foregroundStyle(NSColor.muted)
             }
             TickerWebView(symbol: symbol)
@@ -220,10 +222,10 @@ struct ShelfCardView: View {
             NSCard {
                 VStack(alignment: .leading, spacing: 6) {
                     Text(label)
-                        .font(.system(size: 11, weight: .800))
+                        .font(.system(size: 11, weight: .heavy))
                         .foregroundStyle(NSColor.muted)
                     Text(line.replacingOccurrences(of: "confirmed this \(what)", with: "confirmed the hub \(what)"))
-                        .font(.system(size: 14, weight: .600))
+                        .font(.system(size: 14, weight: .semibold))
                         .foregroundStyle(NSColor.blue)
                     Text("From the options tape, measured at the break. A past fact, not a live reading.")
                         .font(.system(size: 12))
@@ -262,11 +264,11 @@ struct ShelfCardView: View {
                     VStack(alignment: .leading, spacing: 10) {
                         HStack {
                             Text("HUB")
-                                .font(.system(size: 11, weight: .800))
+                                .font(.system(size: 11, weight: .heavy))
                                 .foregroundStyle(NSColor.muted)
                             Spacer()
                             Text("\(hub.sessions ?? 0) sessions")
-                                .font(.system(size: 12, weight: .600))
+                                .font(.system(size: 12, weight: .semibold))
                                 .foregroundStyle(NSColor.muted)
                         }
                         HStack {
@@ -274,7 +276,7 @@ struct ShelfCardView: View {
                             Text("–")
                             Text(hub.high?.price ?? "—")
                         }
-                        .font(.system(size: 22, weight: .800))
+                        .font(.system(size: 22, weight: .heavy))
                         if let pos = status?.pos {
                             // Position inside the hub: 0 = low, 1 = high.
                             GeometryReader { geo in
@@ -321,10 +323,10 @@ struct ShelfCardView: View {
                     NSCard {
                         VStack(alignment: .leading, spacing: 4) {
                             Text("LONG TRIGGER")
-                                .font(.system(size: 10, weight: .800))
+                                .font(.system(size: 10, weight: .heavy))
                                 .foregroundStyle(NSColor.muted)
                             Text("Close > \(hub.high?.price ?? "—")")
-                                .font(.system(size: 15, weight: .700))
+                                .font(.system(size: 15, weight: .bold))
                             Text("Target \(upTarget?.price ?? "—")")
                                 .font(.system(size: 12))
                                 .foregroundStyle(NSColor.muted)
@@ -334,10 +336,10 @@ struct ShelfCardView: View {
                     NSCard {
                         VStack(alignment: .leading, spacing: 4) {
                             Text("SHORT TRIGGER")
-                                .font(.system(size: 10, weight: .800))
+                                .font(.system(size: 10, weight: .heavy))
                                 .foregroundStyle(NSColor.muted)
                             Text("Close < \(hub.low?.price ?? "—")")
-                                .font(.system(size: 15, weight: .700))
+                                .font(.system(size: 15, weight: .bold))
                             Text("Target \(downTarget?.price ?? "—")")
                                 .font(.system(size: 12))
                                 .foregroundStyle(NSColor.muted)
@@ -363,7 +365,7 @@ struct ShelfCardView: View {
                 VStack(alignment: .leading, spacing: 8) {
                     HStack {
                         Text("GAMMA WALLS")
-                            .font(.system(size: 11, weight: .800))
+                            .font(.system(size: 11, weight: .heavy))
                             .foregroundStyle(NSColor.muted)
                         Spacer()
                         if let expiry = walls.expiry {
@@ -375,16 +377,16 @@ struct ShelfCardView: View {
                     HStack(spacing: 16) {
                         VStack(alignment: .leading, spacing: 2) {
                             Text("Call wall").font(.system(size: 12)).foregroundStyle(NSColor.muted)
-                            Text(walls.callWall?.price ?? "—").font(.system(size: 16, weight: .700))
+                            Text(walls.callWall?.price ?? "—").font(.system(size: 16, weight: .bold))
                         }
                         VStack(alignment: .leading, spacing: 2) {
                             Text("Put wall").font(.system(size: 12)).foregroundStyle(NSColor.muted)
-                            Text(walls.putWall?.price ?? "—").font(.system(size: 16, weight: .700))
+                            Text(walls.putWall?.price ?? "—").font(.system(size: 16, weight: .bold))
                         }
                         if let flip = walls.flip {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text("Flip").font(.system(size: 12)).foregroundStyle(NSColor.muted)
-                                Text(flip.price).font(.system(size: 16, weight: .700))
+                                Text(flip.price).font(.system(size: 16, weight: .bold))
                             }
                         }
                     }
@@ -393,7 +395,7 @@ struct ShelfCardView: View {
                     }
                     if row?.gammaCapped == true {
                         Text("The wall caps the target — take profit at the wall, not the shelf.")
-                            .font(.system(size: 12, weight: .600))
+                            .font(.system(size: 12, weight: .semibold))
                             .foregroundStyle(NSColor.amber)
                     }
                 }
@@ -441,7 +443,7 @@ struct ShelfCardView: View {
                     Text("📅").font(.system(size: 20))
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Earnings \(earnings.label ?? earnings.date ?? "")")
-                            .font(.system(size: 14, weight: .700))
+                            .font(.system(size: 14, weight: .bold))
                         Text(days <= 7
                              ? "Blackout: no new alerts into the print. Exit before it — holding through is a separate bet."
                              : "Reports in \(days) days. The run-up is the trade; never hold through the print.")
@@ -460,7 +462,7 @@ struct ShelfCardView: View {
             if let url = APIClient.webullURL(symbol: symbol, exchange: chart?.exchange ?? row?.exchange) {
                 Link(destination: url) {
                     Text("Open in Webull")
-                        .font(.system(size: 14, weight: .700))
+                        .font(.system(size: 14, weight: .bold))
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 12)
                         .background(NSColor.card)
@@ -472,7 +474,7 @@ struct ShelfCardView: View {
             if let url = APIClient.robinhoodURL(symbol: symbol) {
                 Link(destination: url) {
                     Text("Open in Robinhood")
-                        .font(.system(size: 14, weight: .700))
+                        .font(.system(size: 14, weight: .bold))
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 12)
                         .background(NSColor.card)
@@ -530,12 +532,12 @@ struct OptionsPlanCard: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
                 Text("OPTIONS PLAN")
-                    .font(.system(size: 11, weight: .800))
+                    .font(.system(size: 11, weight: .heavy))
                     .foregroundStyle(Color(red: 0.58, green: 0.77, blue: 1.0))
                 Spacer()
                 if let first = plan.contracts?.first, let iv = first.iv {
                     Text("IV \(String(format: "%.1f%%", iv))")
-                        .font(.system(size: 11, weight: .700))
+                        .font(.system(size: 11, weight: .bold))
                         .padding(.horizontal, 8).padding(.vertical, 4)
                         .background(Color.white.opacity(0.12))
                         .clipShape(Capsule())
@@ -543,27 +545,27 @@ struct OptionsPlanCard: View {
             }
             if let contract = plan.contracts?.first, let expiry = plan.expiry {
                 Text("\(expiryLabel(expiry)) \(contract.strike?.price ?? "") \(plan.side ?? "")s · \(contract.mid?.price ?? "") mid")
-                    .font(.system(size: 14, weight: .700))
+                    .font(.system(size: 14, weight: .bold))
                 HStack(spacing: 16) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Max loss").font(.system(size: 12)).foregroundStyle(Color.white.opacity(0.7))
                         Text(contract.cost.map { String.money($0, digits: 2) } ?? "—")
-                            .font(.system(size: 14, weight: .700))
+                            .font(.system(size: 14, weight: .bold))
                     }
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Est. at aim").font(.system(size: 12)).foregroundStyle(Color.white.opacity(0.7))
                         if let pct = contract.atShelfPct {
                             Text(String(format: "%+.0f%%", pct))
-                                .font(.system(size: 14, weight: .700))
+                                .font(.system(size: 14, weight: .bold))
                                 .foregroundStyle(NSColor.up)
                         } else {
-                            Text("—").font(.system(size: 14, weight: .700))
+                            Text("—").font(.system(size: 14, weight: .bold))
                         }
                     }
                     if let count = plan.contracts?.count, count > 1 {
                         VStack(alignment: .leading, spacing: 2) {
                             Text("Also").font(.system(size: 12)).foregroundStyle(Color.white.opacity(0.7))
-                            Text("\(count) contracts").font(.system(size: 14, weight: .700))
+                            Text("\(count) contracts").font(.system(size: 14, weight: .bold))
                         }
                     }
                 }
@@ -574,7 +576,7 @@ struct OptionsPlanCard: View {
                 }
                 if contract.wideSpread == true {
                     Text("Wide spread — size down or wait for a tighter quote.")
-                        .font(.system(size: 12, weight: .600))
+                        .font(.system(size: 12, weight: .semibold))
                         .foregroundStyle(NSColor.amber)
                 }
                 if contract.estimated == true {
